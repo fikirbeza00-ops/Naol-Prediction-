@@ -277,22 +277,29 @@ $('#an').onclick=()=>{
 function lineSeries(d,W,H){
   const m=new Uint8Array(W*H),rows=new Int32Array(H);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,R=d[i],G=d[i+1],B=d[i+2];
-    if(R>180&&G>140&&B<140&&R-B>80&&Math.abs(R-G)<90){m[y*W+x]=1;rows[y]++}}
+    if(R>130&&G>105&&R-B>55&&Math.abs(R-G)<70&&B<R*.72){m[y*W+x]=1;rows[y]++}}
   for(let y=0;y<H;y++)if(rows[y]>W*.2)for(let x=0;x<W;x++)m[y*W+x]=0; /* dashed price line */
   let live=[],done=[];
   for(let x=0;x<W;x++){
-    live=live.filter(c=>{if(x-c.x>2){done.push(c);return false}c.took=0;return true});
+    live=live.filter(c=>{if(x-c.x>6){done.push(c);return false}c.took=0;return true});
     let s=-1;
     for(let y=0;y<=H;y++){const on=y<H&&m[y*W+x];if(on&&s<0)s=y;
       if(!on&&s>=0){const a=s,b=y-1;s=-1;let best=null,bd=1e9;
-        for(const c of live)if(!c.took&&a<=c.y1+2&&b>=c.y0-2){const dd=Math.abs((a+b)/2-(c.y0+c.y1)/2);if(dd<bd){bd=dd;best=c}}
+        for(const c of live)if(!c.took&&a<=c.y1+6&&b>=c.y0-6){const dd=Math.abs((a+b)/2-(c.y0+c.y1)/2);if(dd<bd){bd=dd;best=c}}
         if(best){best.took=1;best.pts.push((a+b)/2);best.y0=a;best.y1=b;best.x=x}
         else live.push({pts:[(a+b)/2],y0:a,y1:b,x,took:1})}}
   }
-  const all=done.concat(live);let top=null,ts=0;
-  for(const c of all){const p=c.pts;if(p.length<40)continue;let v=0;for(let i=1;i<p.length;i++)v+=Math.abs(p[i]-p[i-1]);
-    if(v<p.length*.4)continue;if(p.length>ts){ts=p.length;top=p}}
-  return top;
+  let top=null,ts=0;
+  for(const c of done.concat(live)){const p=c.pts;if(p.length<40)continue;let v=0;for(let i=1;i<p.length;i++)v+=Math.abs(p[i]-p[i-1]);
+    if(v<p.length*.4)continue;if(p.length>ts){ts=p.length;top=c}}
+  if(!top)return null;
+  /* red dot = current price at the end of the line */
+  const p=top.pts.slice(),lo=Math.min(...p)-40,hi=Math.max(...p)+40;let n=0,sx=0,sy=0;
+  for(let y=Math.max(0,lo|0);y<Math.min(H,hi);y++)for(let x=Math.max(0,top.x-5);x<Math.min(W,top.x+140);x++){
+    const i=(y*W+x)*4;if(d[i]>200&&d[i+1]<150&&d[i+2]<150&&d[i]-d[i+1]>80){n++;sx+=x;sy+=y}}
+  if(n>=15){const dx=sx/n,dy=sy/n,gap=Math.round(dx-top.x),l=p[p.length-1];
+    for(let k=1;k<=gap;k++)p.push(l+(dy-l)*k/gap)}
+  return p;
 }
 function lineResult(p,H){
   const v=p.map(y=>H-y),n=v.length,k=Math.max(4,Math.round(n*.15));
