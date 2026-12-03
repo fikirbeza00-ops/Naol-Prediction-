@@ -68,13 +68,14 @@ footer{text-align:center;padding:20px;color:var(--m);font-size:12px}
     <select id="gup"><option value="g">Magariisa = ol (Green up)</option><option value="r">Diimaa = ol (Red up)</option></select>
     <label><input type="checkbox" id="usebot"> Strategy koodii kootii (Koodii Bot) fayyadami</label>
     <button class="btn" id="an">Xiinxali</button>
-    <p class="note">Chart bal'aa, candle ifaa, indicator/volume tolaa fayyadami. Candle'oota magariisaafi diimaa irraa kan dubbisu.</p>
+    <p class="note">Line chart (kaneen keelloo/yellow) fi candle chart lamaaniyyuu ni dubbisa. Chart guutuu mul'atu screenshot godhi.</p>
   </div>
   <div class="card"><h2>Murtii Naol Predict</h2>
     <div class="sig" id="sig">—</div>
     <div style="text-align:center" id="conf" class="note">Screenshot galchiitii "Xiinxali" tuqi</div>
     <div class="bar"><i id="cb"></i></div>
     <div id="why" class="note" style="margin-top:12px"></div>
+    <canvas id="ov" width="700" height="200" style="display:none"></canvas>
     <div class="err" id="e1"></div>
   </div>
 </div></section>
@@ -246,6 +247,7 @@ $('#an').onclick=()=>{
   if(!img)return showErr('#e1','❌ Duraan screenshot galchi.');hideErr('#e1');
   const W=700,H=Math.round(img.height*W/img.width),c=document.createElement('canvas');c.width=W;c.height=H;
   const x=c.getContext('2d');x.drawImage(img,0,0,W,H);const d=x.getImageData(0,0,W,H).data,gu=$('#gup').value==='g';
+  const ln=lineSeries(d,W,H);if(ln)return lineResult(ln,H);
   const cols=[];
   for(let X=0;X<W;X++){let g=0,r=0,gy=0,ry=0;
     for(let Y=0;Y<H;Y++){const i=(Y*W+X)*4,R=d[i],G=d[i+1],B=d[i+2];
@@ -270,6 +272,46 @@ $('#an').onclick=()=>{
   $('#conf').textContent=`Amantaa tilmaamaa: ${conf.toFixed(0)}%`;$('#cb').style.width=conf+'%';
   $('#why').textContent=`Candle argame: ${cd.length} • ${note} • 5 dhumaa keessaa ol: ${a.slice(-5).filter(q=>q.up).length}/5`;
 };
+
+/* ---------- Line chart (yellow line) ---------- */
+function lineSeries(d,W,H){
+  const m=new Uint8Array(W*H),rows=new Int32Array(H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,R=d[i],G=d[i+1],B=d[i+2];
+    if(R>180&&G>140&&B<140&&R-B>80&&Math.abs(R-G)<90){m[y*W+x]=1;rows[y]++}}
+  for(let y=0;y<H;y++)if(rows[y]>W*.2)for(let x=0;x<W;x++)m[y*W+x]=0; /* dashed price line */
+  let live=[],done=[];
+  for(let x=0;x<W;x++){
+    live=live.filter(c=>{if(x-c.x>2){done.push(c);return false}c.took=0;return true});
+    let s=-1;
+    for(let y=0;y<=H;y++){const on=y<H&&m[y*W+x];if(on&&s<0)s=y;
+      if(!on&&s>=0){const a=s,b=y-1;s=-1;let best=null,bd=1e9;
+        for(const c of live)if(!c.took&&a<=c.y1+2&&b>=c.y0-2){const dd=Math.abs((a+b)/2-(c.y0+c.y1)/2);if(dd<bd){bd=dd;best=c}}
+        if(best){best.took=1;best.pts.push((a+b)/2);best.y0=a;best.y1=b;best.x=x}
+        else live.push({pts:[(a+b)/2],y0:a,y1:b,x,took:1})}}
+  }
+  const all=done.concat(live);let top=null,ts=0;
+  for(const c of all){const p=c.pts;if(p.length<40)continue;let v=0;for(let i=1;i<p.length;i++)v+=Math.abs(p[i]-p[i-1]);
+    if(v<p.length*.4)continue;if(p.length>ts){ts=p.length;top=p}}
+  return top;
+}
+function lineResult(p,H){
+  const v=p.map(y=>H-y),n=v.length,k=Math.max(4,Math.round(n*.15));
+  const sl=a=>{const m=a.length,mx=(m-1)/2,my=a.reduce((s,q)=>s+q,0)/m;let nu=0,de=0;a.forEach((q,i)=>{nu+=(i-mx)*(q-my);de+=(i-mx)**2});return nu/(de||1)};
+  const rng=Math.max(...v)-Math.min(...v)||1,sS=sl(v.slice(-k))*k/rng,sL=sl(v)*n/rng;
+  let score=sS*70+sL*25,note='Line chart: trend dhiyoo + trend guutuu';
+  if($('#usebot').checked){
+    const f=compile('#e1');if(!f)return;
+    const ch=Math.max(1,Math.floor(n/60)),arr=[];
+    for(let i=0;i<n;i+=ch){const q=v.slice(i,i+ch).map(z=>z/H*100);arr.push({t:i*500,o:q[0],h:Math.max(...q),l:Math.min(...q),c:q[q.length-1]})}
+    try{const r=safeCall(f,arr,'#e1',arr.length);if(r){score=(r==='UP'?1:-1)*Math.max(Math.abs(score),15);note='Strategy koodii kee (line → candle)'}else note+=' (strategy null deebise)'}catch(e){return}
+  }
+  const up=score>=0,conf=Math.min(75,50+Math.abs(score)*.4);
+  $('#sig').textContent=up?'▲ UP':'▼ DOWN';$('#sig').className='sig '+(up?'up':'dn');
+  $('#conf').textContent=`Amantaa tilmaamaa: ${conf.toFixed(0)}% (gadi aanaa)`;$('#cb').style.width=conf+'%';
+  $('#why').textContent=`Point line: ${n} • ${note}`;
+  const o=$('#ov');o.style.display='block';drawEq(o,v);
+  return;
+}
 
 /* ---------- Live 30s ---------- */
 const L={cs:[],cur:null,t0:0,pred:null,w:0,l:0,id:null};
