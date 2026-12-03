@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="om">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naol Predict</title>
+<style>
+:root{--bg:#070b1a;--p:#7c5cff;--c:#22d3ee;--g:#22e39b;--r:#ff4d6d;--t:#e8ecff;--m:#8d97c4}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 "Trebuchet MS",system-ui,sans-serif;color:var(--t);background:var(--bg);min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(40% 40% at 20% 20%,#7c5cff55,transparent),radial-gradient(35% 35% at 80% 30%,#22d3ee40,transparent),radial-gradient(40% 40% at 50% 90%,#22e39b30,transparent);animation:fl 18s ease-in-out infinite alternate}
+@keyframes fl{to{transform:translate(4%,3%) rotate(6deg) scale(1.1)}}
+header{display:flex;align-items:center;gap:16px;padding:18px 22px;flex-wrap:wrap}
+.cube{width:34px;height:34px;position:relative;transform-style:preserve-3d;animation:sp 9s linear infinite;margin:6px}
+.cube i{position:absolute;inset:0;border:2px solid var(--c);background:#22d3ee22}
+.cube i:nth-child(1){transform:translateZ(17px)}.cube i:nth-child(2){transform:rotateY(90deg) translateZ(17px)}.cube i:nth-child(3){transform:rotateY(180deg) translateZ(17px)}.cube i:nth-child(4){transform:rotateY(-90deg) translateZ(17px)}.cube i:nth-child(5){transform:rotateX(90deg) translateZ(17px)}.cube i:nth-child(6){transform:rotateX(-90deg) translateZ(17px)}
+@keyframes sp{to{transform:rotateX(360deg) rotateY(360deg)}}
+h1{margin:0;font-size:26px;letter-spacing:.5px;background:linear-gradient(90deg,var(--c),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+nav button{background:#ffffff0d;border:1px solid #ffffff1f;color:var(--t);padding:9px 16px;border-radius:12px;cursor:pointer;font:inherit;transition:.25s}
+nav button:hover{transform:translateY(-2px)}
+nav button.on{background:linear-gradient(135deg,var(--p),var(--c));border-color:transparent;box-shadow:0 8px 24px #7c5cff55}
+main{max-width:1100px;margin:auto;padding:0 18px 40px;perspective:1200px}
+section[hidden]{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.card{background:#ffffff0a;border:1px solid #ffffff1a;border-radius:20px;padding:20px;backdrop-filter:blur(14px);box-shadow:0 20px 50px #0007;transition:transform .2s ease-out;transform-style:preserve-3d}
+.card h2{margin:0 0 12px;font-size:17px}
+textarea,select,input[type=number]{width:100%;background:#0a1030;color:var(--t);border:1px solid #ffffff22;border-radius:12px;padding:10px;font:13px/1.5 Consolas,monospace}
+textarea{min-height:260px;resize:vertical;tab-size:2}
+label{display:block;color:var(--m);font-size:13px;margin:10px 0 4px}
+.btn{background:linear-gradient(135deg,var(--p),var(--c));border:0;color:#fff;padding:11px 20px;border-radius:12px;cursor:pointer;font:600 15px inherit;margin:10px 8px 0 0;transition:.2s;box-shadow:0 8px 22px #7c5cff55}
+.btn:hover{transform:translateY(-2px) scale(1.03)}.btn.s{background:#ffffff14;box-shadow:none}
+.drop{border:2px dashed #7c5cff99;border-radius:16px;padding:28px;text-align:center;cursor:pointer;color:var(--m);transition:.2s}
+.drop:hover{background:#7c5cff1a}
+img#pv{max-width:100%;border-radius:12px;margin-top:12px;display:none}
+.sig{font-size:64px;font-weight:800;text-align:center;margin:6px 0;transition:.3s}
+.up{color:var(--g);text-shadow:0 0 30px var(--g)}.dn{color:var(--r);text-shadow:0 0 30px var(--r)}
+.err{background:#ff4d6d1f;border:1px solid var(--r);border-radius:12px;padding:12px;margin-top:12px;white-space:pre-wrap;font:13px Consolas,monospace;display:none}
+.ok{background:#22e39b1a;border-color:var(--g)}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:12px}
+.st div{background:#ffffff0d;border-radius:12px;padding:10px}.st b{display:block;font-size:20px}.st span{color:var(--m);font-size:12px}
+canvas{width:100%;display:block;background:#050818;border-radius:14px;margin-top:12px}
+.bar{height:8px;background:#ffffff14;border-radius:8px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c),var(--p))}
+small,.note{color:var(--m);font-size:12px}
+footer{text-align:center;padding:20px;color:var(--m);font-size:12px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <h1>Naol Predict</h1>
+  <nav>
+    <button class="on" data-t="t1">Screenshot</button>
+    <button data-t="t2">Koodii Bot</button>
+    <button data-t="t3">Backtest</button>
+    <button data-t="t4">Live 30s</button>
+  </nav>
+</header>
+<main>
+
+<section id="t1"><div class="grid">
+  <div class="card"><h2>Chart screenshot galchi</h2>
+    <div class="drop" id="drop">Fakkii chart asitti buusi, ykn tuqi (Ctrl+V paste ni hojjata)</div>
+    <input type="file" id="file" accept="image/*" hidden>
+    <img id="pv" alt="chart">
+    <label>Candle ol kan agarsiisu</label>
+    <select id="gup"><option value="g">Magariisa = ol (Green up)</option><option value="r">Diimaa = ol (Red up)</option></select>
+    <label><input type="checkbox" id="usebot"> Strategy koodii kootii (Koodii Bot) fayyadami</label>
+    <button class="btn" id="an">Xiinxali</button>
+    <p class="note">Chart bal'aa, candle ifaa, indicator/volume tolaa fayyadami. Candle'oota magariisaafi diimaa irraa kan dubbisu.</p>
+  </div>
+  <div class="card"><h2>Murtii Naol Predict</h2>
+    <div class="sig" id="sig">—</div>
+    <div style="text-align:center" id="conf" class="note">Screenshot galchiitii "Xiinxali" tuqi</div>
+    <div class="bar"><i id="cb"></i></div>
+    <div id="why" class="note" style="margin-top:12px"></div>
+    <div class="err" id="e1"></div>
+  </div>
+</div></section>
+
+<section id="t2" hidden><div class="grid">
+  <div class="card" style="grid-column:1/-1"><h2>Koodii bot asitti paste godhi (JavaScript)</h2>
+    <select id="ex"><option value="0">Fakkeenya: SMA cross</option><option value="1">Fakkeenya: RSI</option><option value="2">Fakkeenya: Momentum</option></select>
+    <label>function strategy(candles) → "UP" | "DOWN" | null &nbsp; (candle = {t,o,h,l,c})</label>
+    <textarea id="code" spellcheck="false"></textarea>
+    <button class="btn" id="chk">Koodii Mirkaneessi</button>
+    <button class="btn s" id="go3">Backtest irratti fayyadami</button>
+    <div class="err" id="e2"></div>
+  </div>
+</div></section>
+
+<section id="t3" hidden><div class="grid">
+  <div class="card"><h2>Saajjata Backtest (MT5 fakkaatu)</h2>
+    <label>Candle baay'ina (30s tokkoon)</label><input type="number" id="nc" value="1500" min="100" max="20000">
+    <label>Stake ($)</label><input type="number" id="stake" value="10">
+    <label>Payout (%)</label><input type="number" id="pay" value="85">
+    <label>Spread (price unit)</label><input type="number" id="spr" value="0.02" step="0.01">
+    <label>Data: CSV galchi (time,open,high,low,close) — yoo hin galchin simulation</label>
+    <input type="file" id="csv" accept=".csv,.txt">
+    <button class="btn" id="run">Backtest Eegali</button>
+    <div class="err" id="e3"></div>
+    <p class="note">Strategy tokko candle yeroo cufamu qofa ilaala; candle itti aanu hin argu (lookahead hin jiru). Spread fi payout herregamaniiru.</p>
+  </div>
+  <div class="card"><h2>Bu'aa</h2>
+    <div class="st" id="stats"><div><span>Eegaluuf qophaa'e</span><b>—</b></div></div>
+    <canvas id="eq" width="700" height="300"></canvas>
+  </div>
+</div></section>
+
+<section id="t4" hidden><div class="grid">
+  <div class="card"><h2>Tilmaama Sekondii 30</h2>
+    <div class="sig" id="ls">—</div>
+    <div style="text-align:center" id="lt" class="note">Eegaluuf tuqi</div>
+    <div class="bar"><i id="lb"></i></div>
+    <button class="btn" id="lstart">Eegali</button><button class="btn s" id="lstop">Dhaabi</button>
+    <div class="st"><div><span>Mo'ate</span><b id="lw">0</b></div><div><span>Hir'ate</span><b id="ll">0</b></div><div><span>Win rate</span><b id="lr">—</b></div></div>
+    <div class="err" id="e4"></div>
+  </div>
+  <div class="card"><h2>Chart</h2><canvas id="lc" width="700" height="360"></canvas>
+    <p class="note">Data simulation (suuraa). Koodiin kee candle cufamuu irratti hojjata.</p></div>
+</div></section>
+
+</main>
+<footer>Naol Predict • Tilmaamni mirkaneeffamuu hin qabu; kasaaraan danda'ama. Kan barumsaa fi qorannoo qofaaf.</footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+$$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+function show(t){$$('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));$$('section').forEach(s=>s.hidden=s.id!==t)}
+$$('.card').forEach(c=>{c.onmousemove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(900px) rotateY(${x*4}deg) rotateX(${-y*4}deg)`};c.onmouseleave=()=>c.style.transform=''});
+
+/* ---------- Strategies ---------- */
+const EX=[
+`function strategy(candles){
+  if(candles.length<21) return null;
+  const sma=k=>candles.slice(-k).reduce((s,x)=>s+x.c,0)/k;
+  return sma(5)>sma(20)?"UP":"DOWN";
+}`,
+`function strategy(candles){
+  const n=14; if(candles.length<n+1) return null;
+  let g=0,l=0;
+  for(let i=candles.length-n;i<candles.length;i++){const d=candles[i].c-candles[i-1].c; d>0?g+=d:l-=d}
+  const rsi=100-100/(1+g/(l||1e-9));
+  if(rsi<30) return "UP";
+  if(rsi>70) return "DOWN";
+  return null;
+}`,
+`function strategy(candles){
+  if(candles.length<4) return null;
+  const a=candles.slice(-3);
+  const up=a.filter(x=>x.c>x.o).length;
+  return up>=2?"UP":"DOWN";
+}`];
+$('#code').value=EX[0];
+$('#ex').onchange=e=>$('#code').value=EX[e.target.value];
+
+function showErr(id,msg,good){const e=$(id);e.style.display='block';e.className='err'+(good?' ok':'');e.textContent=msg}
+function hideErr(id){$(id).style.display='none'}
+function lineOf(err,code){
+  const m=/<anonymous>:(\d+):(\d+)/.exec(err.stack||'');
+  if(!m)return '';const ln=+m[1]-2,t=(code.split('\n')[ln-1]||'').trim();
+  return ln>0?`\nLine ${ln}, col ${m[2]}: ${t}`:'';
+}
+function compile(id){
+  const code=$('#code').value;hideErr(id);
+  try{
+    const f=new Function(code+'\n;return typeof strategy==="function"?strategy:null;')();
+    if(!f){showErr(id,'❌ Error: function strategy(candles) hin argamne.\nFix: koodii kee keessatti "function strategy(candles){ ... }" barreessi.');return null}
+    return f;
+  }catch(e){showErr(id,`❌ ${e.name}: ${e.message}${lineOf(e,code)}\nFix: koodii sana sirreessiitii deebi'ii yaali.`);return null}
+}
+function safeCall(f,arr,id,idx){
+  try{const r=f(arr);return r==='UP'||r==='DOWN'?r:null}
+  catch(e){showErr(id,`❌ Runtime ${e.name}: ${e.message}${lineOf(e,$('#code').value)}\nCandle #${idx} irratti.`);throw e}
+}
+$('#chk').onclick=()=>{
+  const f=compile('#e2');if(!f)return;
+  try{const t=gen(80);const r=safeCall(f,t,'#e2',t.length);
+    showErr('#e2','✅ Koodiin sirrii dha. Test: '+(r||'null (skip)'),true)}catch(e){}
+};
+$('#go3').onclick=()=>{show('t3');$('#run').click()};
+
+/* ---------- Data ---------- */
+function gen(n){let p=100,t=Date.now()-n*30000,a=[],tr=0;
+  for(let i=0;i<n;i++){tr=tr*.97+(Math.random()-.5)*.08;const o=p,c=o+tr+(Math.random()-.5)*.35;
+    a.push({t,o,h:Math.max(o,c)+Math.random()*.15,l:Math.min(o,c)-Math.random()*.15,c});p=c;t+=30000}
+  return a}
+let csvData=null;
+$('#csv').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{
+  const rows=r.result.split(/\r?\n/).map(l=>l.split(/[,;\t]/).map(parseFloat).filter(x=>!isNaN(x))).filter(x=>x.length>=4);
+  csvData=rows.map((x,i)=>{const q=x.slice(-4);return{t:i*30000,o:q[0],h:q[1],l:q[2],c:q[3]}});
+  showErr('#e3',`✅ CSV: candle ${csvData.length} dubbifame.`,true)};r.readAsText(f)};
+
+/* ---------- Charts ---------- */
+function drawC(cv,arr,mark){
+  const x=cv.getContext('2d'),W=cv.width,H=cv.height;x.clearRect(0,0,W,H);
+  const hi=Math.max(...arr.map(c=>c.h)),lo=Math.min(...arr.map(c=>c.l)),k=(H-20)/(hi-lo||1),w=W/arr.length;
+  x.strokeStyle='#ffffff10';for(let i=1;i<5;i++){x.beginPath();x.moveTo(0,i*H/5);x.lineTo(W,i*H/5);x.stroke()}
+  arr.forEach((c,i)=>{const X=i*w+w/2,y=v=>H-10-(v-lo)*k;x.strokeStyle=x.fillStyle=c.c>=c.o?'#22e39b':'#ff4d6d';
+    x.beginPath();x.moveTo(X,y(c.h));x.lineTo(X,y(c.l));x.stroke();
+    x.fillRect(X-w*.35,Math.min(y(c.o),y(c.c)),w*.7,Math.max(1,Math.abs(y(c.o)-y(c.c))))});
+}
+function drawEq(cv,eq){
+  const x=cv.getContext('2d'),W=cv.width,H=cv.height;x.clearRect(0,0,W,H);if(eq.length<2)return;
+  const hi=Math.max(...eq),lo=Math.min(...eq),k=(H-30)/(hi-lo||1);
+  const gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#22d3ee66');gr.addColorStop(1,'#22d3ee00');
+  x.beginPath();eq.forEach((v,i)=>{const X=i/(eq.length-1)*W,Y=H-15-(v-lo)*k;i?x.lineTo(X,Y):x.moveTo(X,Y)});
+  x.strokeStyle='#22d3ee';x.lineWidth=2;x.stroke();x.lineTo(W,H);x.lineTo(0,H);x.fillStyle=gr;x.fill();
+  const z=H-15-(0-lo)*k;x.strokeStyle='#ffffff40';x.setLineDash([5,5]);x.beginPath();x.moveTo(0,z);x.lineTo(W,z);x.stroke();x.setLineDash([]);
+}
+
+/* ---------- Backtest ---------- */
+$('#run').onclick=()=>{
+  const f=compile('#e3');if(!f)return;
+  const cs=csvData&&csvData.length>60?csvData:gen(Math.min(20000,Math.max(100,+$('#nc').value||1500)));
+  const st=+$('#stake').value||10,pay=(+$('#pay').value||85)/100,sp=+$('#spr').value||0;
+  let eq=[0],bal=0,w=0,l=0,d=0,gp=0,gl=0,pk=0,dd=0;
+  try{
+    for(let i=30;i<cs.length-1;i++){
+      const dir=safeCall(f,cs.slice(Math.max(0,i-199),i+1),'#e3',i);if(!dir)continue;
+      const mv=(cs[i+1].c-cs[i].c)*(dir==='UP'?1:-1)-sp;
+      if(mv>0){bal+=st*pay;gp+=st*pay;w++}else if(mv<0){bal-=st;gl+=st;l++}else d++;
+      eq.push(bal);pk=Math.max(pk,bal);dd=Math.max(dd,pk-bal);
+    }
+  }catch(e){return}
+  const n=w+l,fx=v=>(v>=0?'+':'')+v.toFixed(2);
+  $('#stats').innerHTML=`<div><span>Trade</span><b>${n}</b></div><div><span>Win rate</span><b>${n?(w/n*100).toFixed(1):0}%</b></div>
+  <div><span>Net</span><b style="color:${bal>=0?'var(--g)':'var(--r)'}">${fx(bal)}$</b></div><div><span>Max drawdown</span><b>${dd.toFixed(2)}$</b></div>
+  <div><span>Profit factor</span><b>${gl?(gp/gl).toFixed(2):'—'}</b></div><div><span>Candle</span><b>${cs.length}</b></div>`;
+  drawEq($('#eq'),eq);
+  showErr('#e3',n?`✅ Backtest xumurame (${csvData&&csvData.length>60?'CSV data':'simulation data'}).`:'⚠ Trade tokkollee hin banamne. Strategy kee "UP"/"DOWN" deebisuu mirkaneessi.',!!n);
+};
+
+/* ---------- Screenshot ---------- */
+const drop=$('#drop'),file=$('#file');let img=null;
+drop.onclick=()=>file.click();
+['dragover','dragenter'].forEach(v=>drop.addEventListener(v,e=>{e.preventDefault();drop.style.background='#7c5cff22'}));
+drop.addEventListener('dragleave',()=>drop.style.background='');
+drop.addEventListener('drop',e=>{e.preventDefault();drop.style.background='';load(e.dataTransfer.files[0])});
+file.onchange=()=>load(file.files[0]);
+document.addEventListener('paste',e=>{const it=[...e.clipboardData.items].find(i=>i.type.startsWith('image'));if(it)load(it.getAsFile())});
+function load(f){if(!f||!f.type.startsWith('image'))return showErr('#e1','❌ Fakkii (PNG/JPG) qofa galchi.');
+  hideErr('#e1');const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{img=i;const p=$('#pv');p.src=u;p.style.display='block';drop.textContent='✅ '+(f.name||'Screenshot')+' — fooyya\'aan jijjiiruuf tuqi'};i.src=u}
+$('#an').onclick=()=>{
+  if(!img)return showErr('#e1','❌ Duraan screenshot galchi.');hideErr('#e1');
+  const W=700,H=Math.round(img.height*W/img.width),c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d');x.drawImage(img,0,0,W,H);const d=x.getImageData(0,0,W,H).data,gu=$('#gup').value==='g';
+  const cols=[];
+  for(let X=0;X<W;X++){let g=0,r=0,gy=0,ry=0;
+    for(let Y=0;Y<H;Y++){const i=(Y*W+X)*4,R=d[i],G=d[i+1],B=d[i+2];
+      if(G>R+40&&G>B+15&&G>90){g++;gy+=Y}else if(R>G+50&&R>B+30&&R>110){r++;ry+=Y}}
+    if(g+r>=3){const isG=g>=r;cols.push({g:isG,y:isG?gy/g:ry/r,x:X})}}
+  const cs=[];for(const k of cols){const l=cs[cs.length-1];if(l&&l.g===k.g&&k.x-l.x2<=2){l.ys.push(k.y);l.x2=k.x}else cs.push({g:k.g,ys:[k.y],x2:k.x})}
+  const cd=cs.filter(q=>q.ys.length>=2).map(q=>({up:gu?q.g:!q.g,y:q.ys.reduce((a,b)=>a+b)/q.ys.length}));
+  if(cd.length<6)return showErr('#e1',`❌ Candle ${cd.length} qofa argame.\nFix: chart bal'aa, candle ifaa, dubbisamuu danda'u galchi; "Candle ol" filannoo sirreessi.`);
+  const m=Math.min(14,cd.length),a=cd.slice(-m);
+  const mx=(m-1)/2,my=a.reduce((s,q)=>s-q.y,0)/m;let nu=0,de=0;
+  a.forEach((q,i)=>{nu+=(i-mx)*(-q.y-my);de+=(i-mx)**2});
+  const slope=nu/(de||1),last5=a.slice(-5).reduce((s,q)=>s+(q.up?1:-1),0);
+  let score=slope*m/H*400+last5*6,note='Trend + candle 5 dhumaa';
+  if($('#usebot').checked){
+    const f=compile('#e1');
+    if(f){let p=100;const arr=cd.map((q,i)=>{const cl=(H-q.y)/H*100,o=i?p:cl;p=cl;return{t:i*30000,o,h:Math.max(o,cl),l:Math.min(o,cl),c:cl}});
+      try{const r=safeCall(f,arr,'#e1',arr.length);if(r){score=r==='UP'?Math.max(Math.abs(score),20):-Math.max(Math.abs(score),20);note='Strategy koodii kee'}else note='Strategy null deebise → trend fayyadame'}catch(e){return}}
+    else return;
+  }
+  const up=score>=0,conf=Math.min(88,52+Math.abs(score)*.7);
+  $('#sig').textContent=up?'▲ UP':'▼ DOWN';$('#sig').className='sig '+(up?'up':'dn');
+  $('#conf').textContent=`Amantaa tilmaamaa: ${conf.toFixed(0)}%`;$('#cb').style.width=conf+'%';
+  $('#why').textContent=`Candle argame: ${cd.length} • ${note} • 5 dhumaa keessaa ol: ${a.slice(-5).filter(q=>q.up).length}/5`;
+};
+
+/* ---------- Live 30s ---------- */
+const L={cs:[],cur:null,t0:0,pred:null,w:0,l:0,id:null};
+function newPred(){
+  const f=compile('#e4');if(!f){stopL();return}
+  try{L.pred=safeCall(f,L.cs.slice(-200),'#e4',L.cs.length)}catch(e){stopL();return}
+  L.entry=L.cs[L.cs.length-1].c;
+  const s=$('#ls');s.textContent=L.pred?(L.pred==='UP'?'▲ UP':'▼ DOWN'):'— SKIP';s.className='sig '+(L.pred==='UP'?'up':L.pred?'dn':'');
+}
+function tick(){
+  const now=Date.now(),el=(now-L.t0)/1000,lastc=L.cs[L.cs.length-1];
+  if(!L.cur)L.cur={o:lastc.c,h:lastc.c,l:lastc.c,c:lastc.c,t:now};
+  const q=L.cur;q.c+=(Math.random()-.5)*.05+(L.drift||0);q.h=Math.max(q.h,q.c);q.l=Math.min(q.l,q.c);
+  if(Math.random()<.02)L.drift=(Math.random()-.5)*.02;
+  if(el>=30){
+    L.cs.push(q);
+    if(L.pred){const win=(L.pred==='UP')===(q.c>L.entry);win?L.w++:L.l++;$('#lw').textContent=L.w;$('#ll').textContent=L.l;$('#lr').textContent=(L.w/(L.w+L.l)*100).toFixed(0)+'%'}
+    L.cur=null;L.t0=now;newPred();return tick();
+  }
+  $('#lb').style.width=el/30*100+'%';$('#lt').textContent=`Cufamuuf: ${(30-el).toFixed(0)}s`;
+  drawC($('#lc'),[...L.cs.slice(-59),q]);
+}
+function stopL(){clearInterval(L.id);L.id=null}
+$('#lstart').onclick=()=>{hideErr('#e4');stopL();L.cs=gen(120);L.cur=null;L.t0=Date.now();L.w=L.l=0;newPred();if(compile('#e4')){L.id=setInterval(tick,200)}};
+$('#lstop').onclick=stopL;
+</script>
+</body>
+</html>
